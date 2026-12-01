@@ -1,0 +1,18 @@
+|| day01 -- Dusty Shed
+
+%export day01
+
+%import "adventLib"
+%import <bag>
+
+day01 :: io ()
+day01
+    = readInput "day01" >>= lines .> map intval .> fromList cmpint .> toList .> go
+      where
+        go idCounts
+            = output [part1, part2]
+              where
+                part1 = process descending
+                part2 = process comparing
+
+                process order = idCounts |> sortBy (order cmpint snd) |> map fst |> take 3 |> product |> showint

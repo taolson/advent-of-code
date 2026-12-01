@@ -1,0 +1,48 @@
+|| advent library
+
+|| Advent of Code web site session cookie:
+sessionCookie = "Put your session cookie here"
+
+%export + <io> <base> -sessionCookie -download
+
+%import <base>
+%import <io>
+
+fileDigits :: int -> string
+fileDigits n
+    = '0' : s, if #s == 1
+    = s,       otherwise
+      where
+        s = showint n
+
+format :: (int, string) -> string
+format (i, s) = "part " ++ showint i ++ ": " ++ s
+
+output :: [string] -> io ()
+output rs = zip2 [1 ..] rs |> io.mapM_ (format .> putStrLn)
+
+|| read the local input file from ../inputs, if present, or download it from adventofcode.com
+readInput :: string -> io string
+readInput s
+    = mtimeFile fn >>= exists
+      where
+        fn = "../inputs/" ++ s ++ ".txt"
+        exists t
+            = readFile fn,             if t > 0
+            = download s fn >>= check, otherwise
+
+        check n
+            = error "download failed", if n ~= 0
+            = readFile fn,             otherwise
+
+download :: string -> string -> io int
+download s dst
+    = putStrLn ("downloading " ++ s ++ "...") >> systemCmd (intercalate " " [cmd, src, opts])
+||    = putStrLn ("downloading " ++ s ++ "...") >> putStrLn (intercalate " " [cmd, src, opts]) >> io.pure 0
+      where
+        cmd  = "curl"
+        url  = "https://adventofcode.com"
+        year = "2026"
+        opts = "-sS -k -H 'Cookie: session=" ++ sessionCookie ++ "' -o" ++ dst
+        ds   = s |> dropWhile (not . digit) |> dropWhile (==. '0')
+        src  = intercalate "/" [url, year, "day", ds, "input"]
