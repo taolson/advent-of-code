@@ -14,7 +14,7 @@ toPosList s = map (\c -> elemIndex (==. c) "roygbv") s |> catMaybes
 
 || returns counts of positions, arranged in consecutive max dist order from 'r' (rvbgyo)
 posCounts :: [pos] -> [(pos, int)]
-posCounts xs = fromList cmpint xs |> toList |> \(x : xs) -> x : reverse xs
+posCounts xs = fromList cmpint xs |> toList |> \xs' -> hd xs' : reverse (tl xs')
 
 steps :: pos -> pos ->  int
 steps a b
@@ -23,23 +23,15 @@ steps a b
 
 distance :: [pos] -> int
 distance ps
-    = foldl next (0, 0) ps |> fst
+    = foldl go (0, 0) ps |> fst
       where
-        next (n, w) p
-            = (n + s, (w + s) $mod 6)
-              where
-                s = steps w p
+        go (n, w) p = case steps w p of s -> (n + s, (w + s) $mod 6)
 
 furthest :: [(pos, int)] -> int
 furthest ps
-    = go 0 0 ps
+    = foldl go (0, 0) ps |> fst
       where
-        go n w [] = n
-        go n w ((p, c) : ps)
-            = go n' p ps
-              where
-                s  = steps w p
-                n' = n + s + (c - 1) * 6
+        go (n, w) (p, c) = case steps w p of s ->(n + s + (c - 1) * 6, p)
 
 day02 :: io ()
 day02
