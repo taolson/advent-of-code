@@ -1,0 +1,52 @@
+|| day02 -- Fulminating Farmland
+
+%export day02
+
+%import "adventLib"
+%import <bag>
+%import <maybe>         -(>>=)
+
+
+pos == int
+
+toPosList :: string -> [pos]
+toPosList s = map (\c -> elemIndex (==. c) "roygbv") s |> catMaybes
+
+|| returns counts of positions, arranged in consecutive max dist order from 'r' (rvbgyo)
+posCounts :: [pos] -> [(pos, int)]
+posCounts xs = fromList cmpint xs |> toList |> \(x : xs) -> x : reverse xs
+
+steps :: pos -> pos ->  int
+steps a b
+    = 6,              if a == b
+    = (b - a) $mod 6, otherwise
+
+distance :: [pos] -> int
+distance ps
+    = foldl next (0, 0) ps |> fst
+      where
+        next (n, w) p
+            = (n + s, (w + s) $mod 6)
+              where
+                s = steps w p
+
+furthest :: [(pos, int)] -> int
+furthest ps
+    = go 0 0 ps
+      where
+        go n w [] = n
+        go n w ((p, c) : ps)
+            = go n' p ps
+              where
+                s  = steps w p
+                n' = n + s + (c - 1) * 6
+
+day02 :: io ()
+day02
+    = readInput "day02" >>= toPosList .> go
+      where
+        go program
+            = output [part1, part2]
+              where
+                part1 = distance  program |> showint
+                part2 = posCounts program |> furthest |> showint
