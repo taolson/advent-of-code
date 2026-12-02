@@ -31,7 +31,7 @@ furthest :: [(pos, int)] -> int
 furthest ps
     = foldl go (0, 0) ps |> fst
       where
-        go (n, w) (p, c) = case steps w p of s ->(n + s + (c - 1) * 6, p)
+        go (n, w) (p, c) = case steps w p of s -> (n + s + (c - 1) * 6, p)
 
 day02 :: io ()
 day02
