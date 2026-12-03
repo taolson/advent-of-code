@@ -1,6 +1,6 @@
 # Advent of Code in Admiran
 
-My solutions to all 10 years of Advent of Code, written in Admiran
+My solutions to all years of Advent of Code, written in Admiran
 
 ## Admiran
 
