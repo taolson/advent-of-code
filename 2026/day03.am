@@ -1,0 +1,48 @@
+|| day03 -- Foggy Forest
+
+%export day03
+
+%import "adventLib"
+%import <set>           qualified as s
+%import <v2>            -(>>=)
+
+loc  == v2 int
+grid == s.set loc
+
+makeGrid :: string -> grid
+makeGrid s
+    = s.fromList cmploc trees
+      where
+        trees = [V2 r c | (r, row) <- enumerate (lines s); (c, x) <- enumerate row; x ==. '#']
+
+countSquares :: grid -> int
+countSquares g
+    = count isSquare corners
+      where
+        tls     = s.toList g
+        corners = [(c1, c2) | (c1 : cs) <- tails tls; c2 <- cs; sub c2 c1 |> \(V2 dr dc) -> dr > 0 & dr == dc]
+
+        isSquare (V2 r1 c1, V2 r2 c2) = s.member cmploc (V2 r1 c2) g & s.member cmploc (V2 r2 c1) g
+
+countRotated :: grid -> int
+countRotated g
+    = count isRotated topEdges
+      where
+        tls      = s.toList g
+        topEdges = [(c1, c2) | (c1 : cs) <- tails tls; c2 <- cs; sub c2 c1 |> \(V2 dr dc) -> dr >= 0 & dc > 0]
+
+        isRotated (V2 r1 c1, V2 r2 c2)
+            = s.member cmploc (V2 (r1 + dc) (c1 - dr)) g & s.member cmploc (V2 (r2 + dc) (c2 - dr)) g
+              where
+                dr = r2 - r1
+                dc = c2 - c1
+
+day03 :: io ()
+day03
+    = readInput "day03" >>= makeGrid .> go
+      where
+        go g
+            = output [part1, part2]
+              where
+                part1   = countSquares g |> showint
+                part2   = countRotated g |> showint

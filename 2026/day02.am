@@ -16,7 +16,7 @@ toPosList s = map (\c -> elemIndex (==. c) "roygbv") s |> catMaybes
 posCounts :: [pos] -> [(pos, int)]
 posCounts xs = fromList cmpint xs |> toList |> \xs' -> hd xs' : reverse (tl xs')
 
-steps :: pos -> pos ->  int
+steps :: pos -> pos -> int
 steps a b
     = 6,              if a == b
     = (b - a) $mod 6, otherwise
