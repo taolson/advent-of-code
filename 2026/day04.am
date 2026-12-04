@@ -1,0 +1,41 @@
+|| day04 -- Perilous Pier
+
+%export day04
+
+%import "adventLib"
+%import <maybe>         -(>>=)
+
+|| find the minimum number of instructions to print the barcode, by finding the minimum
+|| chunk size of the code that has no color collisions across its chunks
+|| uses transpose to map all possible collisions into the same box
+minInstructions :: string -> int
+minInstructions code
+    = find noCollisions [1 .. len] |> fromJust
+      where
+        len = #code
+
+        noCollisions n = padded n |> chunk n |> transpose |> all match
+
+        || find if all colors of s match (are equal or '?')
+        match s = go '?' s
+                  where
+                    go _ [] = True
+                    go '?' (c : cs) = go c cs
+                    go t   (c : cs) = if' (c ==. '?' \/ c ==. t) (go t cs) False
+
+        || pad code to modulo n size (so transpose works)
+        padded n
+            = code ++ rep r '?'
+              where
+                m = len $rem n
+                r = if' (m == 0) 0 (n - m)
+
+day04 :: io ()
+day04
+    = readInput "day04" >>= lines .> go
+      where
+        go codes
+            = output [part1, part2]
+              where
+                part1 = map minInstructions codes |> sum |> showint
+                part2 = concat codes |> minInstructions |> showint
