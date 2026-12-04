@@ -18,14 +18,13 @@ minInstructions s
         noCollisions stride = all (match stride) [0 .. stride - 1]
 
         match stride offset
-            = check '?' offset
+            = foldr check (const True) [offset, offset + stride .. len - 1] '?'
               where
-                check t i = True,                  if i >= len
-                          = False,                 if t ~=. '?' & v ~=. '?' & v ~=. t
-                          = check t' (i + stride), otherwise
-                            where
-                              v  = code v.!! i
-                              t' = if' (t ==. '?') v t
+                check i k t
+                    = (t ==. '?' \/ v ==. '?' \/ t ==. v) & k t'
+                      where
+                        v  = code v.!! i
+                        t' = if' (v ==. '?') t v
 
 day04 :: io ()
 day04
