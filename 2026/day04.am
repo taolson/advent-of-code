@@ -4,31 +4,28 @@
 
 %import "adventLib"
 %import <maybe>         -(>>=)
+%import <vector>        qualified as v
 
-|| find the minimum number of instructions to print the barcode, by finding the minimum
-|| chunk size of the code that has no color collisions across its chunks
-|| uses transpose to map all possible collisions into the same box
+|| check for a color collision on all strides from 1 .. len, returning the first
+|| stride that has no collisions for any offset [0 .. stride - 1]
 minInstructions :: string -> int
-minInstructions code
+minInstructions s
     = find noCollisions [1 .. len] |> fromJust
       where
-        len = #code
+        code = v.fromList s
+        len  = v.length code
 
-        noCollisions n = padded n |> chunk n |> transpose |> all match
+        noCollisions stride = all (match stride) [0 .. stride - 1]
 
-        || find if all colors of s match (are equal or '?')
-        match s = go '?' s
-                  where
-                    go _ [] = True
-                    go '?' (c : cs) = go c cs
-                    go t   (c : cs) = if' (c ==. '?' \/ c ==. t) (go t cs) False
-
-        || pad code to modulo n size (so transpose works)
-        padded n
-            = code ++ rep r '?'
+        match stride offset
+            = check '?' offset
               where
-                m = len $rem n
-                r = if' (m == 0) 0 (n - m)
+                check t i = True,                  if i >= len
+                          = False,                 if t ~=. '?' & v ~=. '?' & v ~=. t
+                          = check t' (i + stride), otherwise
+                            where
+                              v  = code v.!! i
+                              t' = if' (t ==. '?') v t
 
 day04 :: io ()
 day04
