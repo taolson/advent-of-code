@@ -11,14 +11,13 @@ button ::= Enter char | Mul char | Div char | Replace char char | Oct | Backsp
 
 || parsing
 p_enter, p_mul, p_div, p_rep, p_oct, p_bsp, p_button :: p.parser button
-p_enter = p.digit p.<&> Enter
-p_mul   = p.char '*' p.>> p.digit p.<&> Mul
-p_div   = p.char '/' p.>> p.digit p.<&> Div
-p_rep   = p.liftA2 Replace p.digit (p.string "->" p.>> p.digit)
-p_oct   = p.string "oct" p.>> p.pure Oct
-p_bsp   = p.string "bksp" p.>> p.pure Backsp
-
-p_button = p.spaces p.>> p.char '[' p.>> (p_rep p.<|> p_enter p.<|> p_mul p.<|> p_div p.<|> p_oct p.<|> p_bsp) p.<< p.char ']'
+p_enter  = p.digit p.<&> Enter
+p_mul    = p.char '*' p.>> p.digit p.<&> Mul
+p_div    = p.char '/' p.>> p.digit p.<&> Div
+p_rep    = p.liftA2 Replace p.digit (p.string "->" p.>> p.digit)
+p_oct    = p.string "oct" p.>> p.pure Oct
+p_bsp    = p.string "bksp" p.>> p.pure Backsp
+p_button = p.spaces p.>> p.inBrackets (p.choice [p_rep, p_enter, p_mul, p_div, p_oct, p_bsp])
 
 readButtons :: string -> [button]
 readButtons input
