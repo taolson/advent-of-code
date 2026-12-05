@@ -3,7 +3,7 @@
 %export day05
 
 %import "adventLib"
-%import <maybe>         qualified as mb
+%import <maybe>         as mb           -(>>=)
 %import <parser>        qualified as p
 %import <set>           qualified as s
 
@@ -22,15 +22,11 @@ p_button = p.spaces p.>> p.char '[' p.>> (p_rep p.<|> p_enter p.<|> p_mul p.<|> 
 
 readButtons :: string -> [button]
 readButtons input
-    = case p.parse (p.some p_button) input of (mbs, ps) -> mb.fromMaybe (error (p.error ps)) mbs
+    = case p.parse (p.some p_button) input of (mbs, ps) -> fromMaybe (error (p.error ps)) mbs
 
 || replace any digit a with digit b in int n
 doReplace :: char -> char -> int -> int
-doReplace a b n
-    = showint n |> go |> intval
-      where
-        go []       = []
-        go (c : cs) = if' (c ==. a) b c : go cs
+doReplace a b n = showint n |> map (\c -> if' (c ==. a) b c) |> intval
 
 pushButton :: button -> int -> int
 pushButton (Enter d)     n = n * 10 + digitVal d
@@ -40,27 +36,28 @@ pushButton (Replace a b) n = doReplace a b n
 pushButton Oct           n = showoct n |> intval
 pushButton Backsp        n = n $div 10
 
-|| possibly limit button effect to n digits
-pushButtonLim :: mb.maybe int -> int -> button -> int
+|| possibly limit button effect to < lim
+pushButtonLim :: maybe int -> int -> button -> int
 pushButtonLim mlim n b
     = pushButton b n |> check mlim
       where
-        check mb.Nothing    n' = n'
-        check (mb.Just lim) n' = if' (#showint n' > lim) n n'
+        check Nothing    n' = n'
+        check (Just lim) n' = if' (n' < lim) n' n
 
-pushButtonsOnSet :: [button] -> mb.maybe int -> s.set int -> s.set int
+pushButtonsOnSet :: [button] -> maybe int -> s.set int -> s.set int
 pushButtonsOnSet bs mlim s
     = [pushButtonLim mlim n b | n <- s.toList s; b <- bs] |> s.fromList cmpint
 
 numbersFromPresses :: int -> [button] -> [int]
 numbersFromPresses n bs
-    = [s | s <- s.singleton 0, pushButtonsOnSet bs mb.Nothing s ..] ! n |> s.toList
+    = [s | s <- s.singleton 0, pushButtonsOnSet bs Nothing s ..] ! n |> s.toList
 
 numbersUpToLength :: int -> [button] -> [int]
 numbersUpToLength n bs
     = zip2 trials (tl trials) |> dropWhile (\(a, b) -> s.size a < s.size b) |> hd |> fst |> s.toList
       where
-        trials = [s | s <- s.singleton 0, pushButtonsOnSet bs (mb.Just n) s ..]
+        lim    = 10 ^ n
+        trials = [s | s <- s.singleton 0, pushButtonsOnSet bs (Just lim) s ..]
 
 day05 :: io ()
 day05
