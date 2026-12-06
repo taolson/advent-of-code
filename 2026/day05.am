@@ -43,20 +43,28 @@ pushButtonLim mlim n b
         check Nothing    n' = n'
         check (Just lim) n' = if' (n' < lim) n' n
 
-pushButtonsOnSet :: [button] -> maybe int -> s.set int -> s.set int
-pushButtonsOnSet bs mlim s
-    = [pushButtonLim mlim n b | n <- s.toList s; b <- bs] |> s.fromList cmpint
+bfsSt == (s.set int, s.set int) || total seen set, to explore set
+
+bfsStep :: [button] -> maybe int -> bfsSt -> bfsSt
+bfsStep bs mlim (sTot, sEdge)
+    = [pushButtonLim mlim n b | n <- s.toList sEdge; b <- bs] |> s.fromList cmpint |> merge
+      where
+        merge sReach
+            = (sTot, s.empty), if _eq (s.cmpset cmpint) sReach sEdge
+            = (sTot', sEdge'), otherwise
+              where
+                sTot'  = s.union cmpint sTot sReach
+                sEdge' = s.difference cmpint sReach sTot
 
 numbersFromPresses :: int -> [button] -> [int]
 numbersFromPresses n bs
-    = [s | s <- s.singleton 0, pushButtonsOnSet bs Nothing s ..] ! n |> s.toList
+    = [s | s <- (s.empty, s.singleton 0), bfsStep bs Nothing s ..] ! n |> fst |> s.toList
 
 numbersUpToLength :: int -> [button] -> [int]
 numbersUpToLength n bs
-    = zip2 trials (tl trials) |> dropWhile (\(a, b) -> s.size a < s.size b) |> hd |> fst |> s.toList
+    = [s | s <- (s.empty, s.singleton 0), bfsStep bs (Just lim) s ..] |> dropWhile (not . s.null . snd) |> hd |> fst |> s.toList
       where
         lim    = 10 ^ n
-        trials = [s | s <- s.singleton 0, pushButtonsOnSet bs (Just lim) s ..]
 
 day05 :: io ()
 day05
